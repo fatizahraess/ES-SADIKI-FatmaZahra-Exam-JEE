@@ -1,5 +1,6 @@
 package org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.services;
 
+
 import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.dtos.*;
 import java.util.List;
 
@@ -51,7 +52,4 @@ public interface ContratService {
     // ========== VALIDATION ==========
     boolean validateContrat(Long contratId);
     boolean resilierContrat(Long contratId, String raison);
-
-    // ========== STATISTIQUES ==========
-    List<Object[]> getContratsCountByType();
 }

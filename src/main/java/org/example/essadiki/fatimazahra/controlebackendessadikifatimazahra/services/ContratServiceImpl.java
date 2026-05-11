@@ -1,10 +1,10 @@
-package org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.services.impl;
+package org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.services;
+
 
 import lombok.RequiredArgsConstructor;
 import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.dtos.*;
 import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.entities.*;
 import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.enums.*;
-import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.exceptions.ResourceNotFoundException;
 import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.mappers.*;
 import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.repositories.*;
 import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.services.ContratService;
@@ -26,11 +26,18 @@ public class ContratServiceImpl implements ContratService {
     private final ContratSanteRepository contratSanteRepository;
     private final PaiementRepository paiementRepository;
 
+    // ========== EXCEPTION PERSONNALISÉE (classe interne) ==========
+    private static class ResourceNotFoundException extends RuntimeException {
+        public ResourceNotFoundException(String message) {
+            super(message);
+        }
+    }
+    // ================================================================
+
     // ========== GESTION DES CLIENTS ==========
 
     @Override
     public ClientDTO createClient(CreateClientRequestDTO request) {
-        // Vérifier si l'email existe déjà
         Optional<Client> existingClient = clientRepository.findByEmail(request.getEmail());
         if (existingClient.isPresent()) {
             throw new RuntimeException("Un client avec cet email existe déjà");
@@ -97,8 +104,6 @@ public class ContratServiceImpl implements ContratService {
     public ContratDTO createContrat(ContratDTO contratDTO, Long clientId) {
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new ResourceNotFoundException("Client non trouvé"));
-
-        // Création d'un contrat générique (à éviter, utiliser les types spécifiques)
         throw new UnsupportedOperationException("Utilisez les méthodes spécifiques: createContratAuto, createContratHabitation, createContratSante");
     }
 
@@ -369,49 +374,5 @@ public class ContratServiceImpl implements ContratService {
             return true;
         }
         return false;
-    }
-
-    // ========== STATISTIQUES ==========
-
-    @Override
-    public StatistiquesDTO getGlobalStatistics() {
-        StatistiquesDTO stats = new StatistiquesDTO();
-
-        stats.setTotalClients(clientRepository.count());
-        stats.setTotalContrats(contratRepository.count());
-
-        Map<String, Long> contratsParType = new HashMap<>();
-        contratsParType.put("AUTO", contratAutoRepository.count());
-        contratsParType.put("HABITATION", contratHabitationRepository.count());
-        contratsParType.put("SANTE", contratSanteRepository.count());
-        stats.setContratsParType(contratsParType);
-
-        Map<String, Long> contratsParStatut = new HashMap<>();
-        for (StatutContrat statut : StatutContrat.values()) {
-            contratsParStatut.put(statut.name(), (long) contratRepository.findByStatut(statut).size());
-        }
-        stats.setContratsParStatut(contratsParStatut);
-
-        Double totalPaiements = paiementRepository.findAll().stream()
-                .mapToDouble(Paiement::getMontant)
-                .sum();
-        stats.setTotalPaiements(totalPaiements);
-
-        Double moyenneCotisation = contratRepository.findAll().stream()
-                .mapToDouble(Contrat::getMontantCotisation)
-                .average()
-                .orElse(0.0);
-        stats.setMoyenneCotisation(moyenneCotisation);
-
-        return stats;
-    }
-
-    @Override
-    public List<Object[]> getContratsCountByType() {
-        List<Object[]> results = new ArrayList<>();
-        results.add(new Object[]{"AUTO", contratAutoRepository.count()});
-        results.add(new Object[]{"HABITATION", contratHabitationRepository.count()});
-        results.add(new Object[]{"SANTE", contratSanteRepository.count()});
-        return results;
     }
 }
