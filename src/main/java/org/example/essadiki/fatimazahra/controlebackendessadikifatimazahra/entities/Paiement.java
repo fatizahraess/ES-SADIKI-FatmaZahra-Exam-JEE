@@ -2,7 +2,7 @@ package org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.enti
 
 import jakarta.persistence.*;
 import lombok.Data;
-import org.springframework.data.annotation.Id;
+import org.example.essadiki.fatimazahra.controlebackendessadikifatimazahra.enums.TypePaiement;
 
 import java.util.Date;
 
